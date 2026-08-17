@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InstaCalc — Ultra Aesthetic Smart Calculator</title>
+  <meta name="description" content="A unique, interactive design calculator featuring Insta-vibrant glassmorphic visuals, Instax Polaroid film receipt tape, scientific modes, sound effects, and unit conversion.">
+  <!-- Google Fonts: Outfit & Fira Code for sleek modern typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="insta-glass">
+  
+  <!-- Dynamic Background Animated Orbs -->
+  <div class="bg-gradient-container">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="glass-mesh"></div>
+  </div>
+
+  <!-- Main Application Wrapper -->
+  <div class="app-container">
+
+    <!-- Header Navigation & Toolbar -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo-icon">
+          <i class="fa-solid fa-calculator"></i>
+        </div>
+        <span class="brand-title">Insta<span class="accent-text">Calc</span></span>
+        <span class="badge">PRO</span>
+      </div>
+
+      <div class="header-actions">
+        <!-- Sound Effect Toggle -->
+        <button id="sound-toggle" class="icon-btn" title="Toggle Sound FX" aria-label="Toggle Sound">
+          <i class="fa-solid fa-volume-high"></i>
+        </button>
+
+        <!-- Angle Unit Toggle (DEG / RAD) -->
+        <button id="angle-toggle" class="pill-btn" title="Angle Unit Mode">DEG</button>
+
+        <!-- Theme Picker Dropdown -->
+        <div class="theme-picker-wrapper">
+          <button id="theme-menu-btn" class="icon-btn" title="Change Theme" aria-label="Change Theme">
+            <i class="fa-solid fa-palette"></i>
+          </button>
+          <div id="theme-dropdown" class="theme-dropdown hidden">
+            <div class="theme-option active" data-theme-val="insta-glass">
+              <span class="theme-dot insta-dot"></span> Insta Glass
+            </div>
+            <div class="theme-option" data-theme-val="instax-polaroid">
+              <span class="theme-dot instax-dot"></span> Instax Polaroid Tape
+            </div>
+            <div class="theme-option" data-theme-val="cyber-oled">
+              <span class="theme-dot cyber-dot"></span> Cyber Neon OLED
+            </div>
+            <div class="theme-option" data-theme-val="soft-neumorphic">
+              <span class="theme-dot neu-dot"></span> Soft Neumorphic
+            </div>
+          </div>
+        </div>
+
+        <!-- Converter Toggle -->
+        <button id="converter-toggle" class="icon-btn" title="Unit Converter Panel" aria-label="Unit Converter">
+          <i class="fa-solid fa-arrows-rotate"></i>
+        </button>
+
+        <!-- History Tape Toggle -->
+        <button id="history-toggle" class="icon-btn" title="InstaTape History" aria-label="History Tape">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+        </button>
+
+        <!-- Shortcuts Info Modal Toggle -->
+        <button id="shortcuts-btn" class="icon-btn" title="Keyboard Shortcuts" aria-label="Shortcuts Info">
+          <i class="fa-solid fa-keyboard"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Calculator Main Layout Grid -->
+    <main class="calc-wrapper">
+      
+      <!-- Calculator Body Card -->
+      <section class="calculator-card" id="calculator-card">
+
+        <!-- Instax Tape Receipt Ejection Slot (Visible in Polaroid / Tape mode) -->
+        <div class="tape-eject-slot" id="tape-eject-slot">
+          <div class="slot-line"></div>
+          <div class="ejected-tape-container" id="ejected-tape-container">
+            <!-- Animated film strip photo ticket pops out here on equals press -->
+          </div>
+        </div>
+
+        <!-- Display Screen Container -->
+        <div class="display-container" id="display-container">
+          <div class="display-status-bar">
+            <span class="status-indicator" id="memory-indicator">M</span>
+            <span class="status-indicator" id="mode-indicator">STD</span>
+            <span class="live-clock" id="live-clock">00:00</span>
+          </div>
+
+          <!-- Formula / Input Line -->
+          <div class="expression-line-container">
+            <span id="expression-line" class="expression-line"></span>
+            <span class="cursor"></span>
+          </div>
+
+          <!-- Live Preview Result -->
+          <div id="live-preview" class="live-preview"></div>
+
+          <!-- Main Big Display Output -->
+          <div class="main-output-container">
+            <span id="main-output" class="main-output">0</span>
+          </div>
+        </div>
+
+        <!-- Sub-Header Mode Selectors & Scientific Drawer Toggle -->
+        <div class="calc-subnav">
+          <button id="sci-toggle-btn" class="subnav-btn">
+            <i class="fa-solid fa-flask"></i> Scientific
+          </button>
+          <button id="memory-clear-btn" class="subnav-pill">MC</button>
+          <button id="memory-recall-btn" class="subnav-pill">MR</button>
+          <button id="memory-add-btn" class="subnav-pill">M+</button>
+          <button id="memory-sub-btn" class="subnav-pill">M-</button>
+        </div>
+
+        <!-- Scientific Keys Drawer (Collapsible) -->
+        <div id="scientific-panel" class="scientific-panel hidden">
+          <div class="sci-grid">
+            <button class="calc-btn sci-btn" data-action="func" data-val="sin">sin</button>
+            <button class="calc-btn sci-btn" data-action="func" data-val="cos">cos</button>
+            <button class="calc-btn sci-btn" data-action="func" data-val="tan">tan</button>
+            <button class="calc-btn sci-btn" data-action="func" data-val="asin">sin⁻¹</button>
+            <button class="calc-btn sci-btn" data-action="func" data-val="acos">cos⁻¹</button>
+
+            <button class="calc-btn sci-btn" data-action="func" data-val="ln">ln</button>
+            <button class="calc-btn sci-btn" data-action="func" data-val="log">log</button>
+            <button class="calc-btn sci-btn" data-action="func" data-val="sqrt">√x</button>
+            <button class="calc-btn sci-btn" data-action="func" data-val="sqr">x²</button>
+            <button class="calc-btn sci-btn" data-action="op" data-val="^">xʸ</button>
+
+            <button class="calc-btn sci-btn" data-action="const" data-val="pi">π</button>
+            <button class="calc-btn sci-btn" data-action="const" data-val="e">e</button>
+            <button class="calc-btn sci-btn" data-action="func" data-val="fact">n!</button>
+            <button class="calc-btn sci-btn" data-action="func" data-val="recip">1/x</button>
+            <button class="calc-btn sci-btn" data-action="insert" data-val="(">(</button>
+            <button class="calc-btn sci-btn" data-action="insert" data-val=")">)</button>
+          </div>
+        </div>
+
+        <!-- Primary Keypad Grid -->
+        <div class="keypad-grid">
+          <!-- Row 1 -->
+          <button class="calc-btn action-btn clear-btn" data-action="clear" title="Clear All (Esc)">AC</button>
+          <button class="calc-btn action-btn" data-action="backspace" title="Backspace (Delete)"><i class="fa-solid fa-backspace"></i></button>
+          <button class="calc-btn action-btn" data-action="op" data-val="%" title="Percent">%</button>
+          <button class="calc-btn operator-btn" data-action="op" data-val="/" title="Divide (/)">÷</button>
+
+          <!-- Row 2 -->
+          <button class="calc-btn num-btn" data-action="num" data-val="7">7</button>
+          <button class="calc-btn num-btn" data-action="num" data-val="8">8</button>
+          <button class="calc-btn num-btn" data-action="num" data-val="9">9</button>
+          <button class="calc-btn operator-btn" data-action="op" data-val="*" title="Multiply (*)">×</button>
+
+          <!-- Row 3 -->
+          <button class="calc-btn num-btn" data-action="num" data-val="4">4</button>
+          <button class="calc-btn num-btn" data-action="num" data-val="5">5</button>
+          <button class="calc-btn num-btn" data-action="num" data-val="6">6</button>
+          <button class="calc-btn operator-btn" data-action="op" data-val="-" title="Subtract (-)">−</button>
+
+          <!-- Row 4 -->
+          <button class="calc-btn num-btn" data-action="num" data-val="1">1</button>
+          <button class="calc-btn num-btn" data-action="num" data-val="2">2</button>
+          <button class="calc-btn num-btn" data-action="num" data-val="3">3</button>
+          <button class="calc-btn operator-btn" data-action="op" data-val="+" title="Add (+)">+</button>
+
+          <!-- Row 5 -->
+          <button class="calc-btn action-btn" data-action="toggle-sign" title="Negate (±)">±</button>
+          <button class="calc-btn num-btn" data-action="num" data-val="0">0</button>
+          <button class="calc-btn num-btn" data-action="dot" data-val=".">.</button>
+          <button class="calc-btn equals-btn" data-action="equals" title="Calculate (Enter)">=</button>
+        </div>
+
+      </section>
+
+      <!-- InstaTape History Panel (Side or Overlay) -->
+      <aside id="history-panel" class="history-panel hidden">
+        <div class="panel-header">
+          <div class="panel-title">
+            <i class="fa-solid fa-receipt"></i> InstaTape Film Reel
+          </div>
+          <div class="panel-actions">
+            <button id="clear-history-btn" class="text-btn" title="Clear History">Clear</button>
+            <button id="close-history-btn" class="icon-sm-btn" title="Close"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        </div>
+
+        <div class="history-list" id="history-list">
+          <div class="empty-history" id="empty-history-msg">
+            <i class="fa-solid fa-film"></i>
+            <p>No calculations print yet.</p>
+            <span>Your results will print here as Instant Film receipts!</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Unit Converter Panel -->
+      <aside id="converter-panel" class="converter-panel hidden">
+        <div class="panel-header">
+          <div class="panel-title">
+            <i class="fa-solid fa-ruler-combined"></i> Unit Converter
+          </div>
+          <button id="close-converter-btn" class="icon-sm-btn"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div class="converter-body">
+          <div class="form-group">
+            <label for="converter-category">Category</label>
+            <select id="converter-category" class="custom-select">
+              <option value="length">Length</option>
+              <option value="weight">Weight / Mass</option>
+              <option value="temperature">Temperature</option>
+              <option value="data">Digital Storage</option>
+            </select>
+          </div>
+
+          <div class="conversion-row">
+            <div class="form-group">
+              <label for="conv-from-val">From</label>
+              <input type="number" id="conv-from-val" class="custom-input" value="1">
+              <select id="conv-from-unit" class="custom-select"></select>
+            </div>
+
+            <div class="swap-icon-container" id="conv-swap-btn" title="Swap Units">
+              <i class="fa-solid fa-right-left"></i>
+            </div>
+
+            <div class="form-group">
+              <label for="conv-to-val">To</label>
+              <input type="text" id="conv-to-val" class="custom-input readonly" readonly>
+              <select id="conv-to-unit" class="custom-select"></select>
+            </div>
+          </div>
+
+          <button id="apply-converter-btn" class="primary-btn">Insert Result to Calculator</button>
+        </div>
+      </aside>
+
+    </main>
+
+    <!-- Keyboard Shortcuts Modal -->
+    <div id="shortcuts-modal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3><i class="fa-solid fa-keyboard"></i> Keyboard Shortcuts</h3>
+          <button id="close-shortcuts-btn" class="icon-sm-btn"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+          <div class="shortcut-item"><kbd>0</kbd> – <kbd>9</kbd> <span>Enter numbers</span></div>
+          <div class="shortcut-item"><kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd> <span>Basic operators</span></div>
+          <div class="shortcut-item"><kbd>Enter</kbd> or <kbd>=</kbd> <span>Calculate result</span></div>
+          <div class="shortcut-item"><kbd>Backspace</kbd> <span>Delete last character</span></div>
+          <div class="shortcut-item"><kbd>Escape</kbd> <span>Clear screen (AC)</span></div>
+          <div class="shortcut-item"><kbd>%</kbd> <span>Percentage operator</span></div>
+          <div class="shortcut-item"><kbd>(</kbd> <kbd>)</kbd> <span>Parentheses</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Canvas for Confetti / Particle Effects -->
+    <canvas id="particle-canvas" class="particle-canvas"></canvas>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
