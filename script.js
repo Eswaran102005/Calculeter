@@ -276,22 +276,46 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function adjustDisplayFontSize() {
+    const len = state.currentInput.length;
+    const isMobile = window.innerWidth <= 480;
+    const isTiny = window.innerWidth <= 360;
+    
+    let sizeRem;
+    if (len > 22) {
+      sizeRem = isTiny ? 0.95 : (isMobile ? 1.05 : 1.15);
+    } else if (len > 16) {
+      sizeRem = isTiny ? 1.1 : (isMobile ? 1.25 : 1.35);
+    } else if (len > 12) {
+      sizeRem = isTiny ? 1.35 : (isMobile ? 1.5 : 1.65);
+    } else if (len > 8) {
+      sizeRem = isTiny ? 1.6 : (isMobile ? 1.8 : 2.05);
+    } else {
+      sizeRem = isTiny ? 1.85 : (isMobile ? 2.2 : 2.55);
+    }
+    mainOutput.style.fontSize = `${sizeRem}rem`;
+  }
+
   function updateDisplay() {
     expressionLine.textContent = state.expression;
-    
-    // Scale main output font size based on text length
-    const len = state.currentInput.length;
-    if (len > 12) {
-      mainOutput.style.fontSize = '1.5rem';
-    } else if (len > 8) {
-      mainOutput.style.fontSize = '2rem';
-    } else {
-      mainOutput.style.fontSize = '2.5rem';
-    }
-
+    adjustDisplayFontSize();
     mainOutput.textContent = state.currentInput;
     updateLivePreview();
+
+    // Auto-scroll expression and output containers to end so latest cursor/digits are always visible
+    requestAnimationFrame(() => {
+      if (expressionLine.parentElement) {
+        expressionLine.parentElement.scrollLeft = expressionLine.parentElement.scrollWidth;
+      }
+      if (mainOutput.parentElement) {
+        mainOutput.parentElement.scrollLeft = mainOutput.parentElement.scrollWidth;
+      }
+    });
   }
+
+  window.addEventListener('resize', () => {
+    adjustDisplayFontSize();
+  });
 
   // --- 7. Keypad Inputs Handling ---
   function appendInput(val) {
